@@ -1,181 +1,272 @@
-// ============================================================
-// script.js — Lógica de interacción para SoyMr Playlists
-// ============================================================
-
-// Esperar a que el DOM esté completamente cargado
-document.addEventListener('DOMContentLoaded', () => {
-
-    // ---------- INICIALIZAR ICONOS DE LUCIDE ----------
-    // Reemplaza los elementos <i data-lucide="..."> por SVGs
-    if (window.lucide) {
-        lucide.createIcons();
+/* ==========================================================
+   OBSERVADOR DE ANIMACIONES
+========================================================== */
+const io = new IntersectionObserver((entries) => {
+  entries.forEach((entry) => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add("visible");
+      io.unobserve(entry.target);
     }
+  });
+}, { threshold: 0.1 });
 
-    // ---------- VARIABLES GLOBALES ----------
-    const navbar = document.getElementById('navbar');
-    const hamburger = document.getElementById('hamburger');
-    const navMenu = document.getElementById('nav-menu');
-    const navLinks = document.querySelectorAll('.nav-link');
-    const playlistCards = document.querySelectorAll('.playlist-card');
-    const yearSpan = document.getElementById('year');
-
-    // ---------- NAVBAR: EFECTO SCROLL ----------
-    function handleNavbarScroll() {
-        if (window.scrollY > 20) {
-            navbar.classList.add('scrolled');
-        } else {
-            navbar.classList.remove('scrolled');
-        }
-    }
-
-    // Ejecutar al cargar
-    handleNavbarScroll();
-
-    // Escuchar el evento scroll
-    window.addEventListener('scroll', handleNavbarScroll, { passive: true });
-
-    // ---------- NAVBAR: MENÚ HAMBURGUESA ----------
-    hamburger.addEventListener('click', () => {
-        hamburger.classList.toggle('active');
-        navMenu.classList.toggle('open');
-
-        // Actualizar aria-expanded
-        const isOpen = navMenu.classList.contains('open');
-        hamburger.setAttribute('aria-expanded', isOpen);
-
-        // Alternar bloqueo del scroll del body
-        document.body.style.overflow = isOpen ? 'hidden' : '';
-    });
-
-    // Cerrar menú al hacer clic en un enlace
-    navLinks.forEach(link => {
-        link.addEventListener('click', () => {
-            hamburger.classList.remove('active');
-            navMenu.classList.remove('open');
-            hamburger.setAttribute('aria-expanded', 'false');
-            document.body.style.overflow = '';
-        });
-    });
-
-    // Cerrar menú al hacer clic fuera
-    document.addEventListener('click', (event) => {
-        const isClickInsideNav = navbar.contains(event.target);
-        if (!isClickInsideNav && navMenu.classList.contains('open')) {
-            hamburger.classList.remove('active');
-            navMenu.classList.remove('open');
-            hamburger.setAttribute('aria-expanded', 'false');
-            document.body.style.overflow = '';
-        }
-    });
-
-    // ---------- NAVBAR: ENLACE ACTIVO SEGÚN SECCIÓN ----------
-    // Intersection Observer para resaltar la sección visible
-    const sections = document.querySelectorAll('section[id]');
-    const navLinkMap = {};
-
-    navLinks.forEach(link => {
-        const targetId = link.getAttribute('href').substring(1); // quitar '#'
-        navLinkMap[targetId] = link;
-    });
-
-    const sectionObserver = new IntersectionObserver((entries) => {
-        entries.forEach(entry => {
-            if (entry.isIntersecting) {
-                // Quitar 'active' de todos
-                navLinks.forEach(link => link.classList.remove('active'));
-                // Añadir 'active' al enlace correspondiente
-                const activeLink = navLinkMap[entry.target.id];
-                if (activeLink) {
-                    activeLink.classList.add('active');
-                }
-            }
-        });
-    }, {
-        rootMargin: '-40% 0px -55% 0px',
-        threshold: 0
-    });
-
-    sections.forEach(section => {
-        sectionObserver.observe(section);
-    });
-
-    // ---------- PORTADAS DE PLAYLIST: ABRIR ENLACE AL HACER CLIC ----------
-    // La portada completa abre la playlist en una nueva pestaña
-    document.querySelectorAll('.card-cover').forEach(cover => {
-        cover.addEventListener('click', () => {
-            const card = cover.closest('.playlist-card');
-            const link = card.querySelector('.btn-spotify');
-            if (link) {
-                window.open(link.href, '_blank', 'noopener,noreferrer');
-            }
-        });
-    });
-
-    // ---------- TÍTULO DE PLAYLIST: ABRIR ENLACE AL HACER CLIC ----------
-    document.querySelectorAll('.card-title').forEach(title => {
-        title.addEventListener('click', () => {
-            const card = title.closest('.playlist-card');
-            const link = card.querySelector('.btn-spotify');
-            if (link) {
-                window.open(link.href, '_blank', 'noopener,noreferrer');
-            }
-        });
-    });
-
-    // ---------- AÑO DINÁMICO EN FOOTER ----------
-    if (yearSpan) {
-        yearSpan.textContent = new Date().getFullYear();
-    }
-
-    // ---------- ACCESIBILIDAD: NAVEGACIÓN CON TECLADO ----------
-    // Permitir abrir playlists con la tecla Enter/Space en la tarjeta
-    playlistCards.forEach(card => {
-        card.addEventListener('keydown', (event) => {
-            if (event.key === 'Enter' || event.key === ' ') {
-                event.preventDefault();
-                const link = card.querySelector('.btn-spotify');
-                if (link) {
-                    window.open(link.href, '_blank', 'noopener,noreferrer');
-                }
-            }
-        });
-    });
-
-    // ---------- SMOOTH SCROLL PARA ENLACES DE NAVEGACIÓN ----------
-    // Aunque ya se usa CSS scroll-behavior: smooth, hacemos un fallback
-    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-        anchor.addEventListener('click', function(e) {
-            const targetId = this.getAttribute('href');
-            if (targetId === '#') return;
-
-            const targetElement = document.querySelector(targetId);
-            if (targetElement) {
-                e.preventDefault();
-                const offsetTop = targetElement.getBoundingClientRect().top + window.scrollY - 60;
-                window.scrollTo({
-                    top: offsetTop,
-                    behavior: 'smooth'
-                });
-            }
-        });
-    });
-
-    // ---------- DETECCIÓN DE PREFERENCIA DE MOVIMIENTO REDUCIDO ----------
-    // Si el usuario prefiere menos animaciones, desactivamos las flotantes
-    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-
-    if (prefersReducedMotion.matches) {
-        // Desactivar animaciones flotantes
-        document.querySelectorAll('.hero-profile-img, .hero-image-ring, .scroll-indicator, .hero-image-glow').forEach(el => {
-            el.style.animation = 'none';
-        });
-        document.querySelectorAll('.hero-glow').forEach(el => {
-            el.style.animation = 'none';
-        });
-    }
-
-    // ---------- LOG EN CONSOLA (opcional, para depuración) ----------
-    console.log('🎵 SoyMr Playlists — Página cargada correctamente');
-    console.log('📋 Playlists disponibles:', playlistCards.length);
-    console.log('🎮 Servidor Discord listo para conexión');
+/* ==========================================================
+   1) PARTÍCULAS
+========================================================== */
+tsParticles.load("tsparticles", {
+  background: { color: "transparent" },
+  fpsLimit: 60,
+  particles: {
+    color: { value: "#a855f7" },
+    links: { color: "#7e22ce", distance: 150, enable: true, opacity: 0.1, width: 1 },
+    move: { enable: true, speed: 0.5, outModes: { default: "out" } },
+    number: { density: { enable: true, area: 800 }, value: 20 },
+    opacity: { value: 0.2 },
+    size: { value: { min: 1, max: 2 } }
+  },
+  detectRetina: true
 });
+
+/* ==========================================================
+   2) CAMBIO DE TEMA
+========================================================== */
+const themes = ["theme-purple", "theme-blue", "theme-emerald", "theme-crimson"];
+let themeIndex = 0;
+document.getElementById("bgToggle").addEventListener("click", () => {
+  document.body.classList.remove(themes[themeIndex]);
+  themeIndex = (themeIndex + 1) % themes.length;
+  document.body.classList.add(themes[themeIndex]);
+});
+
+/* ==========================================================
+   3) PLAYLISTS
+========================================================== */
+const playlists = [
+  { name: "BAD BUNNY OG", url: "https://open.spotify.com/playlist/0pI5dusqp6KCMjlsi1y6va" },
+  { name: "FIERRO PARIENTE", url: "https://open.spotify.com/playlist/6bsq0BaJjJZ5ck2Fdmm2e0" },
+  { name: "TEM: TE EXTRAÑO MUCHO", url: "https://open.spotify.com/playlist/5tGdCN2TAOFguV5BkKnG10" },
+  { name: "THIS IS ELECTRO", url: "https://open.spotify.com/playlist/1mhDRj6A3q5iInYIFmlTy9" },
+];
+
+function loadPlaylists() {
+  const grid = document.getElementById("playlistsGrid");
+  grid.innerHTML = playlists.map(p => `
+    <a href="${p.url}" target="_blank" rel="noopener"
+       class="group relative aspect-square overflow-hidden rounded-2xl glass-panel reveal block hover:border-accent/50 transition-colors duration-300">
+      <img data-src="${p.url}" src="" alt="Playlist ${p.name}"
+           class="relative w-full h-full object-cover transition duration-700 group-hover:scale-110 z-10 opacity-90 group-hover:opacity-100" />
+      <div class="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-transparent flex items-end p-5 z-20">
+        <div>
+          <p class="text-[10px] uppercase tracking-widest text-accent font-bold mb-1 font-inter">Playlist</p>
+          <h3 class="text-sm font-bold leading-tight text-white tracking-widest break-words">${p.name}</h3>
+          <p class="text-[11px] text-[#1DB954] mt-1.5 flex items-center gap-1 font-medium font-inter">
+            <i class="fa-brands fa-spotify"></i> Escuchar
+          </p>
+        </div>
+      </div>
+    </a>
+  `).join("");
+
+  document.querySelectorAll('#playlistsGrid .reveal').forEach(el => io.observe(el));
+
+  const imgs = document.querySelectorAll('#playlistsGrid img[data-src]');
+  imgs.forEach(async (img) => {
+    try {
+      const res = await fetch(`https://open.spotify.com/oembed?url=${img.getAttribute('data-src')}`);
+      if (res.ok) {
+        const data = await res.json();
+        img.src = data.thumbnail_url;
+      } else { throw new Error("No se pudo cargar"); }
+    } catch (e) { img.style.display = 'none'; }
+  });
+}
+loadPlaylists();
+
+/* ==========================================================
+   4) PROYECTOS (ACTUALIZADO CON TU CALCULADORA)
+========================================================== */
+const projects = [
+  {
+    name: "CALCULADORA",
+    description: "Calculadora interactiva con animaciones fluidas en CSS y lógica en JavaScript para realizar operaciones matemáticas.",
+    link: "https://github.com/Mroksz/CALCULADORA",
+    icon: "fa-solid fa-calculator",
+  },
+  {
+    name: "KAIFA CODE",
+    description: "Comunidad y proyectos de desarrollo. Próximamente más detalles.",
+    link: "#",
+    icon: "fa-solid fa-code",
+  },
+  {
+    name: "Próximamente...",
+    description: "Este espacio está reservado para tu próximo proyecto. Edita el array 'projects' en el script.",
+    link: "#",
+    icon: "fa-solid fa-plus",
+  },
+];
+
+const projectsGrid = document.getElementById("projectsGrid");
+projectsGrid.innerHTML = projects.map(p => `
+  <div class="glass-panel rounded-2xl p-8 reveal hover:border-accent/50 transition-colors duration-300 font-inter">
+    <div class="w-14 h-14 rounded-xl bg-accent/10 border border-accent/20 flex items-center justify-center mb-6">
+      <i class="${p.icon} text-accent text-2xl"></i>
+    </div>
+    <h3 class="text-xl font-bold text-white tracking-widest break-words">${p.name}</h3>
+    <p class="mt-3 text-gray-400 text-sm leading-relaxed font-light">${p.description}</p>
+    <a href="${p.link}" target="_blank" rel="noopener"
+       class="mt-6 inline-flex items-center gap-2 text-accent hover:text-white font-medium text-sm transition-colors">
+      Ver proyecto <i class="fa-solid fa-arrow-up-right-from-square text-xs"></i>
+    </a>
+  </div>
+`).join("");
+document.querySelectorAll('#projectsGrid .reveal').forEach(el => io.observe(el));
+
+/* ==========================================================
+   5) TWITCH
+========================================================== */
+const TWITCH_URL = "https://twitch.tv/TU_CANAL"; 
+document.getElementById("twitchLink").href = TWITCH_URL;
+
+/* ==========================================================
+   6) DISCORD
+========================================================== */
+const SERVER_ID = "1530770439704674344";
+const DISCORD_INVITE = "https://discord.gg/4dgwsa3D8A";
+
+async function fetchDiscordOnline() {
+  try {
+    const res = await fetch(`https://discord.com/api/guilds/${SERVER_ID}/widget.json`);
+    if (res.ok) {
+      const data = await res.json();
+      document.getElementById("discordOnline").textContent = data.presence_count ?? "0";
+    } else { document.getElementById("discordOnline").textContent = "N/D"; }
+  } catch (e) { document.getElementById("discordOnline").textContent = "N/D"; }
+}
+
+async function fetchDiscordTotal() {
+  try {
+    const inviteCode = DISCORD_INVITE.split("/").pop();
+    const res = await fetch(`https://discord.com/api/invites/${inviteCode}?with_counts=true`);
+    if (res.ok) {
+      const data = await res.json();
+      document.getElementById("discordTotal").textContent = data.approximate_member_count ?? "—";
+    } else { document.getElementById("discordTotal").textContent = "—"; }
+  } catch (e) { document.getElementById("discordTotal").textContent = "—"; }
+}
+
+fetchDiscordOnline();
+fetchDiscordTotal();
+setInterval(() => { fetchDiscordOnline(); fetchDiscordTotal(); }, 60000);
+
+/* ==========================================================
+   7) REVEAL INICIAL
+========================================================== */
+document.querySelectorAll(".reveal").forEach((el) => io.observe(el));
+
+/* ==========================================================
+   8) LIGHTBOX
+========================================================== */
+const lightbox = document.getElementById("lightbox");
+const lightboxImg = document.getElementById("lightboxImg");
+const lightboxClose = document.getElementById("lightboxClose");
+
+document.querySelectorAll("[data-poster]").forEach(card => {
+  card.addEventListener("click", () => {
+    const src = card.getAttribute("data-poster");
+    if (src) {
+      lightboxImg.src = src;
+      lightbox.classList.add("open");
+      document.body.style.overflow = "hidden";
+    }
+  });
+});
+
+function closeLightbox() {
+  lightbox.classList.remove("open");
+  document.body.style.overflow = "";
+}
+
+lightbox.addEventListener("click", (e) => {
+  if (e.target !== lightboxImg) closeLightbox();
+});
+lightboxClose.addEventListener("click", closeLightbox);
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && lightbox.classList.contains("open")) closeLightbox();
+});
+
+/* ==========================================================
+   9) FOTO INTERACTIVA
+========================================================== */
+const heroPhoto = document.getElementById("heroInteractiveContainer");
+const heroImg = document.getElementById("heroInteractiveImg");
+const tooltip = document.getElementById("heroTooltip");
+const tooltipText = document.getElementById("tooltipText");
+
+const HOVER_IMAGE_URL = "https://i.ibb.co/YrpS9fX/imagen.jpg"; 
+const DEFAULT_IMAGE_URL = "https://i.ibb.co/5hwxqh84/profile.jpg";
+
+const messages = [
+  "Dame cariño, soy sexy:3",
+  "Mitad yo lo hice y la otra mitad es la IA",
+  "Si intentas ver mi codigo no tengo nada especial",
+  "Porque crees lo que crees?",
+  "Acaso las nubes son azules?"
+];
+
+const isMobile = window.matchMedia("(max-width: 768px)").matches || 'ontouchstart' in window;
+let hideTimeout;
+
+function triggerSingleBounce() {
+  heroImg.classList.remove("is-bouncing");
+  void heroImg.offsetWidth;
+  heroImg.classList.add("is-bouncing");
+}
+
+heroImg.addEventListener("animationend", () => {
+  heroImg.classList.remove("is-bouncing");
+});
+
+function showRandomMessage() {
+  const randomMsg = messages[Math.floor(Math.random() * messages.length)];
+  tooltipText.textContent = randomMsg;
+  tooltip.classList.add("show");
+  
+  if (isMobile) {
+    clearTimeout(hideTimeout);
+    hideTimeout = setTimeout(() => {
+      heroImg.src = DEFAULT_IMAGE_URL;
+      tooltip.classList.remove("show");
+      heroPhoto.classList.remove("active");
+    }, 3000);
+  }
+}
+
+function hideMessage() {
+  if (!isMobile) tooltip.classList.remove("show");
+}
+
+if (isMobile) {
+  heroPhoto.addEventListener("click", (e) => {
+    e.stopPropagation();
+    heroImg.src = HOVER_IMAGE_URL;
+    heroPhoto.classList.add("active");
+    triggerSingleBounce();
+    showRandomMessage();
+  });
+} else {
+  heroPhoto.addEventListener("mouseenter", () => {
+    heroImg.src = HOVER_IMAGE_URL;
+    triggerSingleBounce();
+    showRandomMessage();
+  });
+  heroPhoto.addEventListener("mouseleave", () => {
+    heroImg.src = DEFAULT_IMAGE_URL;
+    hideMessage();
+  });
+}
+
+/* ==========================================================
+   10) AÑO
+========================================================== */
+document.getElementById("year").textContent = new Date().getFullYear();
