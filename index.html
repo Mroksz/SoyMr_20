@@ -23,6 +23,12 @@
   <script src="https://cdn.jsdelivr.net/npm/tsparticles@2.12.0/tsparticles.bundle.min.js"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
   
+  <!-- Estilos críticos: fondo oscuro aunque un CDN tarde o falle -->
+  <style>
+    html, body { background: #050505; color: #fff; margin: 0; }
+    #lightbox { position: fixed; inset: 0; opacity: 0; pointer-events: none; }
+    #lightbox.open { opacity: 1; pointer-events: auto; }
+  </style>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body class="theme-purple">
