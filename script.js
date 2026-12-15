@@ -139,8 +139,7 @@ document.querySelectorAll('#projectsGrid .reveal').forEach(el => io.observe(el))
 /* ==========================================================
    5) TWITCH
 ========================================================== */
-const TWITCH_URL = "https://twitch.tv/TU_CANAL"; 
-document.getElementById("twitchLink").href = TWITCH_URL;
+// Twitch: aún sin canal; el botón dice "Aún sigo pensando cómo será XD".
 
 /* ==========================================================
    6) DISCORD
