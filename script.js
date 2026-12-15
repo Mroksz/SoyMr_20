@@ -158,20 +158,8 @@ async function fetchDiscordOnline() {
   } catch (e) { document.getElementById("discordOnline").textContent = "N/D"; }
 }
 
-async function fetchDiscordTotal() {
-  try {
-    const inviteCode = DISCORD_INVITE.split("/").pop();
-    const res = await fetch(`https://discord.com/api/invites/${inviteCode}?with_counts=true`);
-    if (res.ok) {
-      const data = await res.json();
-      document.getElementById("discordTotal").textContent = data.approximate_member_count ?? "—";
-    } else { document.getElementById("discordTotal").textContent = "—"; }
-  } catch (e) { document.getElementById("discordTotal").textContent = "—"; }
-}
-
 fetchDiscordOnline();
-fetchDiscordTotal();
-setInterval(() => { fetchDiscordOnline(); fetchDiscordTotal(); }, 60000);
+setInterval(fetchDiscordOnline, 60000);
 
 /* ==========================================================
    7) REVEAL INICIAL
