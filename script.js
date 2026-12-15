@@ -31,11 +31,14 @@ tsParticles.load("tsparticles", {
    2) CAMBIO DE TEMA
 ========================================================== */
 const themes = ["theme-purple", "theme-blue", "theme-emerald", "theme-crimson"];
-let themeIndex = 0;
+let themeIndex = Math.max(0, themes.indexOf(localStorage.getItem("soymr-theme")));
+document.body.classList.remove(...themes);
+document.body.classList.add(themes[themeIndex]);
 document.getElementById("bgToggle").addEventListener("click", () => {
   document.body.classList.remove(themes[themeIndex]);
   themeIndex = (themeIndex + 1) % themes.length;
   document.body.classList.add(themes[themeIndex]);
+  localStorage.setItem("soymr-theme", themes[themeIndex]);
 });
 
 /* ==========================================================
@@ -87,33 +90,44 @@ loadPlaylists();
 ========================================================== */
 const projects = [
   {
+    name: "iCLOUD BOT",
+    description: "Bot de Discord con juegos, economía, moderación, niveles y un asistente de IA con Gemini que responde comandos y menciones.",
+    link: "https://github.com/Mroksz/icloud",
+    icon: "fa-brands fa-discord",
+    tags: ["Node.js", "Discord.js", "Gemini AI"],
+  },
+  {
     name: "CALCULADORA",
     description: "Calculadora interactiva con animaciones fluidas en CSS y lógica en JavaScript para realizar operaciones matemáticas.",
     link: "https://github.com/Mroksz/CALCULADORA",
     icon: "fa-solid fa-calculator",
+    tags: ["HTML", "CSS", "JavaScript"],
+  },
+  {
+    name: "PORTAFOLIO SOYMR",
+    description: "Esta página: diseño glassmorphism, temas de color, partículas, playlists de Spotify y comunidad de Discord en vivo.",
+    link: "https://github.com/Mroksz/SoyMr_20",
+    icon: "fa-solid fa-globe",
+    tags: ["Tailwind", "APIs", "Diseño web"],
   },
   {
     name: "KAIFA CODE",
     description: "Comunidad y proyectos de desarrollo. Próximamente más detalles.",
     link: "#",
     icon: "fa-solid fa-code",
-  },
-  {
-    name: "Próximamente...",
-    description: "Este espacio está reservado para tu próximo proyecto. Edita el array 'projects' en el script.",
-    link: "#",
-    icon: "fa-solid fa-plus",
+    tags: ["Comunidad", "En camino"],
   },
 ];
 
 const projectsGrid = document.getElementById("projectsGrid");
 projectsGrid.innerHTML = projects.map(p => `
-  <div class="glass-panel rounded-2xl p-8 reveal hover:border-accent/50 transition-colors duration-300 font-inter">
+  <div class="glass-panel card-hover rounded-2xl p-8 reveal font-inter">
     <div class="w-14 h-14 rounded-xl bg-accent/10 border border-accent/20 flex items-center justify-center mb-6">
       <i class="${p.icon} text-accent text-2xl"></i>
     </div>
     <h3 class="text-xl font-bold text-white tracking-widest break-words">${p.name}</h3>
     <p class="mt-3 text-gray-400 text-sm leading-relaxed font-light">${p.description}</p>
+    <ul class="mt-5 flex flex-wrap gap-2">${(p.tags || []).map(t => `<li class="skill-chip">${t}</li>`).join("")}</ul>
     <a href="${p.link}" target="_blank" rel="noopener"
        class="mt-6 inline-flex items-center gap-2 text-accent hover:text-white font-medium text-sm transition-colors">
       Ver proyecto <i class="fa-solid fa-arrow-up-right-from-square text-xs"></i>
