@@ -97,11 +97,11 @@ const projects = [
     tags: ["Node.js", "Discord.js", "Gemini AI"],
   },
   {
-    name: "CALCULADORA",
-    description: "Calculadora interactiva con animaciones fluidas en CSS y lógica en JavaScript para realizar operaciones matemáticas.",
-    link: "https://github.com/Mroksz/CALCULADORA",
-    icon: "fa-solid fa-calculator",
-    tags: ["HTML", "CSS", "JavaScript"],
+    name: "RESPAWN",
+    description: "Noticias gaming de último momento en español: titulares reales de Eurogamer, Vandal, Nintenderos y Hobby Consolas, actualizados automáticamente y con enlace al reportaje oficial.",
+    link: "https://mroksz.github.io/respawn-noticias/",
+    icon: "fa-solid fa-newspaper",
+    tags: ["Noticias", "RSS", "SEO"],
   },
   {
     name: "PORTAFOLIO SOYMR",
