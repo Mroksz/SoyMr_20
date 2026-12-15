@@ -99,7 +99,7 @@ const projects = [
   {
     name: "RESPAWN",
     description: "Noticias gaming de último momento en español: titulares reales de Eurogamer, Vandal, Nintenderos y Hobby Consolas, actualizados automáticamente y con enlace al reportaje oficial.",
-    link: "https://mroksz.github.io/respawn-noticias/",
+    link: "https://respawn.soymr.fun/",
     icon: "fa-solid fa-newspaper",
     tags: ["Noticias", "RSS", "SEO"],
   },
